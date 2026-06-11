@@ -21,14 +21,16 @@ public class KafkaEventPublisher implements EventPublisher {
             @Value("${app.kafka.topic.order-created}") String orderCreatedTopic,
             @Value("${app.kafka.topic.order-cancelled}") String orderCancelledTopic,
             @Value("${app.kafka.topic.stock-adjusted}") String stockAdjustedTopic,
-            @Value("${app.kafka.topic.stock-sync-sent}") String stockSyncSentTopic
+            @Value("${app.kafka.topic.stock-sync-sent}") String stockSyncSentTopic,
+            @Value("${app.kafka.topic.marketplace-stock-restored}") String marketplaceStockRestored
     ) {
         this.kafkaTemplate = kafkaTemplate;
         this.eventTypeToTopic = Map.of(
                 "ORDER_CREATED", orderCreatedTopic,
                 "ORDER_CANCELLED", orderCancelledTopic,
                 "STOCK_ADJUSTED", stockAdjustedTopic,
-                "STOCK_SYNC_SENT", stockSyncSentTopic
+                "STOCK_SYNC_SENT", stockSyncSentTopic,
+                "MARKETPLACE_STOCK_RESTORED", marketplaceStockRestored
         );
     }
 

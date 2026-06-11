@@ -14,7 +14,7 @@ public class KafkaEventConsumer {
 
     private final OrderCancelledUseCase orderCancelledUseCase;
     private final OrderCreatedUseCase orderCreatedUseCase;
-    private final StockAdjusteUseCase stockAdjusteUseCase;
+    private final StockAdjustUseCase stockAdjustUseCase;
     private final StockSyncUseCase stockSyncUseCase;
     private final StockRestoredUseCase stockRestoredUseCase;
 
@@ -35,7 +35,7 @@ public class KafkaEventConsumer {
     @KafkaListener(topics = "${app.kafka.topic.stock-adjusted}", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeStockAdjusted(EventRequest eventRequest) {
         log.info("Evento STOCK_ADJUSTED recebido do Kafka: {}", eventRequest.getEventId());
-        stockAdjusteUseCase.execute(eventRequest);
+        stockAdjustUseCase.execute(eventRequest);
         eventRequest.setType("STOCK_ADJUSTED");
     }
 
@@ -46,7 +46,7 @@ public class KafkaEventConsumer {
         eventRequest.setType("STOCK_SYNC_SENT");
     }
 
-    @KafkaListener(topics = "MARKETPLACE_STOCK_RESTORED", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "${app.kafka.topic.marketplace-stock-restored}", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeMarketplaceStockRestored(EventRequest eventRequest) {
         log.info("Evento MARKETPLACE_STOCK_RESTORED recebido do Kafka: {}", eventRequest.getEventId());
         stockRestoredUseCase.execute(eventRequest);
