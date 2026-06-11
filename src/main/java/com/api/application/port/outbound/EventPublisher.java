@@ -1,7 +1,7 @@
 package com.api.application.port.outbound;
 
-import com.api.application.dto.Event;
+import com.api.application.dto.EventType;
 
 public interface EventPublisher {
-    void publish(Event eventRequest);
+    void publish(EventType eventRequest);
 }
