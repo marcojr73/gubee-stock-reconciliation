@@ -1,7 +1,7 @@
 package com.api.application.port.inbound;
 
-import com.api.adapter.inbound.dto.EventRequest;
+import com.api.application.dto.StockAdjustedEvent;
 
 public interface StockAdjustUseCase {
-    void execute(EventRequest eventRequest);
+    void execute(StockAdjustedEvent eventRequest);
 }

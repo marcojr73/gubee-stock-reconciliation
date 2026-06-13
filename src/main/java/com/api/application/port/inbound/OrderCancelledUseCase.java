@@ -1,7 +1,7 @@
 package com.api.application.port.inbound;
 
-import com.api.adapter.inbound.dto.EventRequest;
+import com.api.application.dto.OrderCancelledEvent;
 
 public interface OrderCancelledUseCase {
-    void execute(EventRequest eventRequest);
+    void execute(OrderCancelledEvent eventRequest);
 }

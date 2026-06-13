@@ -1,6 +1,9 @@
 package com.api.domain.model;
 
+import com.api.domain.exception.StockNotFoundException;
+
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public class Stock {
@@ -18,8 +21,6 @@ public class Stock {
 
     private LocalDateTime lastUpdatedAt;
 
-    private LocalDateTime createdAt;
-
     public Stock() {}
 
     public Stock(
@@ -29,8 +30,7 @@ public class Stock {
             String marketplace,
             Integer quantity,
             Long version,
-            LocalDateTime lastUpdatedAt,
-            LocalDateTime createdAt
+            LocalDateTime lastUpdatedAt
     ) {
         this.id = id;
         this.accountId = accountId;
@@ -39,12 +39,12 @@ public class Stock {
         this.quantity = quantity;
         this.version = version;
         this.lastUpdatedAt = lastUpdatedAt;
-        this.createdAt = createdAt;
     }
 
     public void adjustQuantity(Integer newQuantity) {
         this.quantity = newQuantity;
         this.updateTimestamp();
+        this.version++;
     }
 
     public void decreaseQuantity(Integer amount) {
@@ -53,78 +53,64 @@ public class Stock {
         }
         this.quantity -= amount;
         this.updateTimestamp();
+        this.version++;
     }
 
     public void increaseQuantity(Integer amount) {
         this.quantity += amount;
         this.updateTimestamp();
+        this.version++;
     }
 
     private void updateTimestamp() {
         this.lastUpdatedAt = LocalDateTime.now();
     }
 
-    protected UUID getId() {
+    public UUID getId() {
         return id;
     }
 
-    protected void setId(UUID id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 
-    protected String getAccountId() {
+    public String getAccountId() {
         return accountId;
     }
 
-    protected void setAccountId(String accountId) {
+    public void setAccountId(String accountId) {
         this.accountId = accountId;
     }
 
-    protected String getSku() {
+    public String getSku() {
         return sku;
     }
 
-    protected void setSku(String sku) {
+    public void setSku(String sku) {
         this.sku = sku;
     }
 
-    protected String getMarketplace() {
+    public String getMarketplace() {
         return marketplace;
     }
 
-    protected void setMarketplace(String marketplace) {
+    public void setMarketplace(String marketplace) {
         this.marketplace = marketplace;
     }
 
-    protected Integer getQuantity() {
+    public Integer getQuantity() {
         return quantity;
     }
 
-    protected void setQuantity(Integer quantity) {
+    public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }
 
-    protected Long getVersion() {
-        return version;
-    }
-
-    protected void setVersion(Long version) {
-        this.version = version;
-    }
-
-    protected LocalDateTime getLastUpdatedAt() {
+    public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
     }
 
-    protected LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    protected void setLastUpdatedAt(LocalDateTime lastUpdatedAt) {
+    public void setLastUpdatedAt(LocalDateTime lastUpdatedAt) {
         this.lastUpdatedAt = lastUpdatedAt;
-    }
-
-    protected void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

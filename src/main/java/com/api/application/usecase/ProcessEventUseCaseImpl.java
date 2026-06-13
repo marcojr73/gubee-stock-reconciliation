@@ -17,9 +17,11 @@ public class ProcessEventUseCaseImpl implements ProcessEventUseCase {
     }
 
     @Override
-    public void execute(EventRequest eventRequest) {
+    public String execute(EventRequest eventRequest) {
         EventType event = Event.fromString(eventRequest.getType()).createEvent(eventRequest);
 
         eventPublisher.publish(event);
+
+        return event.getEventId();
     }
 }

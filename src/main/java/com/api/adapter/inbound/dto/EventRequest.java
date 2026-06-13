@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 
 @Data
@@ -17,13 +18,7 @@ import java.time.ZonedDateTime;
 public class EventRequest {
 
     @NotBlank
-    private String eventId;
-
-    @NotBlank
     private String type;
-
-    @NotNull
-    private ZonedDateTime occurredAt;
 
     @NotBlank
     private String accountId;

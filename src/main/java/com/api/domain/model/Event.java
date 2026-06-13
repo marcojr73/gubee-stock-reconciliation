@@ -3,16 +3,18 @@ package com.api.domain.model;
 import com.api.adapter.inbound.dto.EventRequest;
 import com.api.application.dto.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 public class Event {
 
     private static final Map<String, Function<EventRequest, EventType>> CREATORS = Map.of(
             "ORDER_CREATED", eventRequest -> new OrderCreatedEvent(
-                    eventRequest.getEventId(),
+                    UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    eventRequest.getOccurredAt(),
+                    LocalDateTime.now(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),
@@ -20,9 +22,9 @@ public class Event {
                     eventRequest.getQuantity()
             ),
             "ORDER_CANCELLED", eventRequest -> new OrderCancelledEvent(
-                    eventRequest.getEventId(),
+                    UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    eventRequest.getOccurredAt(),
+                    LocalDateTime.now(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),
@@ -30,27 +32,27 @@ public class Event {
                     eventRequest.getQuantity()
             ),
             "STOCK_ADJUSTED", eventRequest -> new StockAdjustedEvent(
-                    eventRequest.getEventId(),
+                    UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    eventRequest.getOccurredAt(),
+                    LocalDateTime.now(),
                     eventRequest.getAccountId(),
                     eventRequest.getSku(),
                     eventRequest.getAvailable(),
                     eventRequest.getReason()
             ),
-            "STOCK_SYNC_SENT", eventRequest -> new StockSyncSentEvent(
-                    eventRequest.getEventId(),
+            "STOCK_SYNC_SENT", eventRequest -> new StockSyncEvent(
+                    UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    eventRequest.getOccurredAt(),
+                    LocalDateTime.now(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getSku(),
                     eventRequest.getQuantitySent()
             ),
-            "MARKETPLACE_STOCK_RESTORED", eventRequest -> new MarketplaceStockRestoredEvent(
-                    eventRequest.getEventId(),
+            "MARKETPLACE_STOCK_RESTORED", eventRequest -> new StockRestoredEvent(
+                    UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    eventRequest.getOccurredAt(),
+                    LocalDateTime.now(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),

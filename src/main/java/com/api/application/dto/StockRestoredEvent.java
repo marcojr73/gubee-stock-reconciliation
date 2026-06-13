@@ -3,18 +3,25 @@ package com.api.application.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 
-public class MarketplaceStockRestoredEvent extends EventType {
+@Getter
+@Setter
+@NoArgsConstructor
+public class StockRestoredEvent extends EventType {
     String marketplace;
     String externalOrderId;
     Integer quantity;
 
-    public MarketplaceStockRestoredEvent(
+    public StockRestoredEvent(
             @NotBlank String eventId,
             @NotBlank String type,
-            @NotNull ZonedDateTime occurredAt,
+            @NotNull LocalDateTime occurredAt,
             String marketplace,
             @NotBlank String accountId,
             String externalOrderId,

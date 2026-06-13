@@ -1,7 +1,7 @@
 package com.api.application.port.inbound;
 
-import com.api.adapter.inbound.dto.EventRequest;
+import com.api.application.dto.OrderCreatedEvent;
 
 public interface OrderCreatedUseCase {
-    void execute(EventRequest eventRequest);
+    void execute(OrderCreatedEvent eventRequest);
 }

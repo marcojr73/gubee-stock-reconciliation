@@ -1,7 +1,7 @@
 package com.api.application.port.inbound;
 
-import com.api.adapter.inbound.dto.EventRequest;
+import com.api.application.dto.StockSyncEvent;
 
 public interface StockSyncUseCase {
-    void execute(EventRequest eventRequest);
+    void execute(StockSyncEvent eventRequest);
 }

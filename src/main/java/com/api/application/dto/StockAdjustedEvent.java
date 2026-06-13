@@ -3,9 +3,15 @@ package com.api.application.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@NoArgsConstructor
 public class StockAdjustedEvent extends EventType {
     Integer available;
     String reason;
@@ -13,7 +19,7 @@ public class StockAdjustedEvent extends EventType {
     public StockAdjustedEvent(
             @NotBlank String eventId,
             @NotBlank String type,
-            @NotNull ZonedDateTime occurredAt,
+            @NotNull LocalDateTime occurredAt,
             @NotBlank String accountId,
             @NotBlank String sku,
             @PositiveOrZero Integer available,

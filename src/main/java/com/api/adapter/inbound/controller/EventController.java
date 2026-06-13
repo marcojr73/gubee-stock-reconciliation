@@ -21,9 +21,9 @@ public class EventController {
     public ResponseEntity<EventResponse> processEvent(
             @RequestBody @Valid EventRequest eventRequest
     ) {
-        processEventUseCase.execute(eventRequest);
+        String eventId = processEventUseCase.execute(eventRequest);
         return ResponseEntity.ok(EventResponse.builder()
-                .eventId(eventRequest.getEventId())
+                .eventId(eventId)
                 .status("PROCESSED")
                 .message("Event received and scheduled for processing")
                 .build());
