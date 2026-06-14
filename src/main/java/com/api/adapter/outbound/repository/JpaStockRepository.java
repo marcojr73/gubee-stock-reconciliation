@@ -29,7 +29,7 @@ public class JpaStockRepository implements StockRepository {
     }
 
     private StockEntity toEntity(Stock stock) {
-        StockEntity entity = repository.findById(stock.getId()).orElseThrow();
+        StockEntity entity = repository.findById(stock.getId()).orElse(new StockEntity());
         entity.setId(stock.getId());
         entity.setAccountId(stock.getAccountId());
         entity.setSku(stock.getSku());

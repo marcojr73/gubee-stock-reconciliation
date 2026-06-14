@@ -14,7 +14,7 @@ public class Event {
             "ORDER_CREATED", eventRequest -> new OrderCreatedEvent(
                     UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    LocalDateTime.now(),
+                    eventRequest.getOccurredAt(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),
@@ -24,7 +24,7 @@ public class Event {
             "ORDER_CANCELLED", eventRequest -> new OrderCancelledEvent(
                     UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    LocalDateTime.now(),
+                    eventRequest.getOccurredAt(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),
@@ -34,7 +34,7 @@ public class Event {
             "STOCK_ADJUSTED", eventRequest -> new StockAdjustedEvent(
                     UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    LocalDateTime.now(),
+                    eventRequest.getOccurredAt(),
                     eventRequest.getAccountId(),
                     eventRequest.getSku(),
                     eventRequest.getAvailable(),
@@ -43,16 +43,16 @@ public class Event {
             "STOCK_SYNC_SENT", eventRequest -> new StockSyncEvent(
                     UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    LocalDateTime.now(),
+                    eventRequest.getOccurredAt(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getSku(),
                     eventRequest.getQuantitySent()
             ),
-            "MARKETPLACE_STOCK_RESTORED", eventRequest -> new StockRestoredEvent(
+            "MARKETPLACE_STOCK_RESTORED", eventRequest -> new OrderCancelledEvent(
                     UUID.randomUUID().toString(),
                     eventRequest.getType(),
-                    LocalDateTime.now(),
+                    eventRequest.getOccurredAt(),
                     eventRequest.getMarketplace(),
                     eventRequest.getAccountId(),
                     eventRequest.getExternalOrderId(),

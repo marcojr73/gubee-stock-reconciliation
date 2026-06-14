@@ -2,9 +2,9 @@ package com.api.application.usecase;
 
 import com.api.application.dto.OrderCancelledEvent;
 import com.api.application.port.inbound.OrderCancelledUseCase;
+import com.api.application.port.outbound.EventRepository;
 import com.api.application.port.outbound.StockHistoryRepository;
 import com.api.application.port.outbound.StockRepository;
-import com.api.domain.exception.StockNotFoundException;
 import com.api.domain.model.Stock;
 import com.api.domain.model.StockHistory;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -21,6 +23,7 @@ public class OrderCancelledUseCaseImpl implements OrderCancelledUseCase {
 
     private final StockRepository stockRepository;
     private final StockHistoryRepository stockHistoryRepository;
+    private final EventRepository eventRepository;
 
     @Override
     @Transactional
@@ -29,17 +32,7 @@ public class OrderCancelledUseCaseImpl implements OrderCancelledUseCase {
 
         if (stockHistoryRepository.existsHistoryByEventId(eventRequest.getEventId())) {
             log.warn("Evento ORDER_CANCELLED duplicado ignorado: {}", eventRequest.getEventId());
-            return;
-        }
-
-        boolean orderIdAlreadyProcessed = stockHistoryRepository.existsHistoryByExternalOrderIdAndSkuAndAccountId(
-                eventRequest.getExternalOrderId(),
-                eventRequest.getSku(),
-                eventRequest.getAccountId()
-        );
-
-        if (orderIdAlreadyProcessed) {
-            log.warn("Evento ORDER_CANCELLED duplicado ignorado: {}", eventRequest.getEventId());
+            updateEventStatus(eventRequest.getEventId(), "PROCESSED", null);
             return;
         }
 
@@ -48,16 +41,38 @@ public class OrderCancelledUseCaseImpl implements OrderCancelledUseCase {
                 eventRequest.getSku()
         );
 
-        StockHistory.validateOrderHasBeenCreated(stockHistory, eventRequest.getExternalOrderId());
+        boolean isOrderHasBeenCreated = StockHistory.isOrderHasBeenCreated(stockHistory, eventRequest.getExternalOrderId());
 
-        Stock stock = stockRepository.findByAccountIdAndSku(eventRequest.getAccountId(), eventRequest.getSku())
-                .orElseThrow(() -> new StockNotFoundException("Estoque não encontrado para SKU: " + eventRequest.getSku()));
+        if(!isOrderHasBeenCreated) {
+            log.error("Validação de cancelamento falhou");
+            updateEventStatus(eventRequest.getEventId(), "INCONSISTENCY", "Não foi encontrada uma ordem de compra para accountId, sku e externalOrderId");
+            return;
+        }
 
+        boolean isOrderHasBeenCancelled = StockHistory.isOrderHasBeenCancelled(stockHistory, eventRequest.getExternalOrderId());
+
+        if(isOrderHasBeenCancelled) {
+            log.error("Validação de cancelamento falhou");
+            updateEventStatus(eventRequest.getEventId(), "INCONSISTENCY", "Cancelamento duplicado para accountId, sku e externalOrderId");
+            return;
+        }
+
+        Optional<Stock> stockOptional = stockRepository.findByAccountIdAndSku(eventRequest.getAccountId(), eventRequest.getSku());
+
+        if (stockOptional.isEmpty()) {
+            String message = "Estoque não encontrado para SKU: " + eventRequest.getSku();
+            log.error(message);
+            updateEventStatus(eventRequest.getEventId(), "INCONSISTENCY", message);
+            return;
+        }
+
+        Stock stock = stockOptional.get();
         stock.increaseQuantity(eventRequest.getQuantity());
         stockRepository.save(stock);
 
         registerHistory(eventRequest);
         log.info("Cancelamento processado e estoque recomposto para SKU: {}", eventRequest.getSku());
+        updateEventStatus(eventRequest.getEventId(), "PROCESSED", null);
     }
 
     private void registerHistory(OrderCancelledEvent eventRequest) {
@@ -69,5 +84,13 @@ public class OrderCancelledUseCaseImpl implements OrderCancelledUseCase {
                 "ORDER_CANCELLED",
                 eventRequest.getExternalOrderId()
         );
+    }
+
+    private void updateEventStatus(String eventId, String status, String inconsistency) {
+        eventRepository.findById(UUID.fromString(eventId)).ifPresent(event -> {
+            event.setStatus(status);
+            event.setInconsistency(inconsistency);
+            eventRepository.save(event);
+        });
     }
 }

@@ -2,6 +2,9 @@ package com.api.adapter.inbound.controller;
 
 import com.api.adapter.inbound.dto.StockHistoryResponse;
 import com.api.adapter.inbound.dto.StockResponse;
+import com.api.adapter.outbound.entity.EventEntity;
+import com.api.application.port.inbound.GetInconsistentEventsUseCase;
+import com.api.application.port.inbound.GetStockHistoryUseCase;
 import com.api.application.port.inbound.GetStockUseCase;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,9 +19,13 @@ import java.util.List;
 public class StockController {
 
     private final GetStockUseCase getStockUseCase;
+    private final GetStockHistoryUseCase getStockHistoryUseCase;
+    private final GetInconsistentEventsUseCase getInconsistentEventsUseCase;
 
-    public StockController(GetStockUseCase getStockUseCase) {
+    public StockController(GetStockUseCase getStockUseCase, GetStockHistoryUseCase getStockHistoryUseCase, GetInconsistentEventsUseCase getInconsistentEventsUseCase) {
         this.getStockUseCase = getStockUseCase;
+        this.getStockHistoryUseCase = getStockHistoryUseCase;
+        this.getInconsistentEventsUseCase = getInconsistentEventsUseCase;
     }
 
     @GetMapping("/{accountId}/{sku}")
@@ -34,6 +41,6 @@ public class StockController {
             @PathVariable String accountId,
             @PathVariable String sku
     ) {
-        return ResponseEntity.ok(List.of());
+        return ResponseEntity.ok(getStockHistoryUseCase.execute(accountId, sku));
     }
 }

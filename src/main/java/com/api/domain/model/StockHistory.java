@@ -1,7 +1,6 @@
 package com.api.domain.model;
 
 import com.api.domain.exception.StockHistoryNotFoundException;
-import com.api.domain.exception.StockNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -44,20 +43,25 @@ public class StockHistory {
         this.createdAt = createdAt;
     }
 
-    public static void validateOrderHasBeenCreated(
+    public static boolean isOrderHasBeenCreated(
             List<StockHistory> stockHistory,
             String externalOrderId
     ) {
-        boolean hasOrderCreated = stockHistory.stream()
+
+        return stockHistory.stream()
                 .anyMatch(history ->
                         history.getReason().equals("ORDER_CREATED") && history.getExternalOrderId().equals(externalOrderId)
                 );
+    }
 
-        if(hasOrderCreated) {
-            throw new StockHistoryNotFoundException(
-                    "Não foi encontrada uma ordem de compra para o SKU e externalOrderId: " + externalOrderId
-            );
-        }
+    public static boolean isOrderHasBeenCancelled(
+            List<StockHistory> stockHistory,
+            String externalOrderId
+    ) {
+        return stockHistory.stream()
+                .anyMatch(history ->
+                        history.getReason().equals("ORDER_CANCELLED") && history.getExternalOrderId().equals(externalOrderId)
+                );
     }
 
     public UUID getId() {

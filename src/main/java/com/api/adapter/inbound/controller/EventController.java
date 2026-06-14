@@ -2,6 +2,8 @@ package com.api.adapter.inbound.controller;
 
 import com.api.adapter.inbound.dto.EventRequest;
 import com.api.adapter.inbound.dto.EventResponse;
+import com.api.adapter.outbound.entity.EventEntity;
+import com.api.application.port.inbound.GetInconsistentEventsUseCase;
 import com.api.application.port.inbound.ProcessEventUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import java.util.List;
 public class EventController {
 
     private final ProcessEventUseCase processEventUseCase;
+    private final GetInconsistentEventsUseCase getInconsistentEventsUseCase;
 
     @PostMapping
     public ResponseEntity<EventResponse> processEvent(
@@ -29,11 +32,8 @@ public class EventController {
                 .build());
     }
 
-    @GetMapping
-    public ResponseEntity<List<EventResponse>> getEvents(
-            @RequestParam(name = "status", required = false)
-            String status
-    ) {
-        return ResponseEntity.ok(List.of());
+    @GetMapping("/inconsistencies")
+    public ResponseEntity<List<EventEntity>> getInconsistentEvents() {
+        return ResponseEntity.ok(getInconsistentEventsUseCase.execute());
     }
 }

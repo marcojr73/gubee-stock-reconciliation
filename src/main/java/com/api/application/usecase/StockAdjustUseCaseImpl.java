@@ -2,6 +2,7 @@ package com.api.application.usecase;
 
 import com.api.application.dto.StockAdjustedEvent;
 import com.api.application.port.inbound.StockAdjustUseCase;
+import com.api.application.port.outbound.EventRepository;
 import com.api.application.port.outbound.StockHistoryRepository;
 import com.api.application.port.outbound.StockRepository;
 import com.api.domain.model.Stock;
@@ -19,10 +20,12 @@ public class StockAdjustUseCaseImpl implements StockAdjustUseCase {
 
     private final StockRepository stockRepository;
     private final StockHistoryRepository stockHistoryRepository;
+    private final EventRepository eventRepository;
 
-    public StockAdjustUseCaseImpl(StockRepository stockRepository, StockHistoryRepository stockHistoryRepository) {
+    public StockAdjustUseCaseImpl(StockRepository stockRepository, StockHistoryRepository stockHistoryRepository, EventRepository eventRepository) {
         this.stockRepository = stockRepository;
         this.stockHistoryRepository = stockHistoryRepository;
+        this.eventRepository = eventRepository;
     }
 
     @Override
@@ -36,6 +39,7 @@ public class StockAdjustUseCaseImpl implements StockAdjustUseCase {
 
         if (stockHistoryRepository.existsHistoryByEventId(eventRequest.getEventId())) {
             log.warn("Evento {} já processado. Ignorando para garantir idempotência.", eventRequest.getEventId());
+            updateEventStatus(eventRequest.getEventId(), "PROCESSED", null);
             return;
         }
 
@@ -50,7 +54,14 @@ public class StockAdjustUseCaseImpl implements StockAdjustUseCase {
                         null
                 ));
 
-        stock.adjustQuantity(eventRequest.getAvailable());
+        try {
+            stock.adjustQuantity(eventRequest.getAvailable());
+        } catch (Exception e) {
+            log.error("Erro ao ajustar quantidade: {}", e.getMessage());
+            updateEventStatus(eventRequest.getEventId(), "INCONSISTENCY", e.getMessage());
+            return;
+        }
+
         stockRepository.save(stock);
 
         stockHistoryRepository.saveHistory(
@@ -63,5 +74,14 @@ public class StockAdjustUseCaseImpl implements StockAdjustUseCase {
         );
 
         log.info("Estoque ajustado com sucesso para accountId: {} e sku: {}", eventRequest.getAccountId(), eventRequest.getSku());
+        updateEventStatus(eventRequest.getEventId(), "PROCESSED", null);
+    }
+
+    private void updateEventStatus(String eventId, String status, String inconsistency) {
+        eventRepository.findById(UUID.fromString(eventId)).ifPresent(event -> {
+            event.setStatus(status);
+            event.setInconsistency(inconsistency);
+            eventRepository.save(event);
+        });
     }
 }

@@ -1,7 +1,13 @@
 package com.api.adapter.inbound.consumer;
 
-import com.api.application.dto.*;
-import com.api.application.port.inbound.*;
+import com.api.application.dto.OrderCancelledEvent;
+import com.api.application.dto.OrderCreatedEvent;
+import com.api.application.dto.StockAdjustedEvent;
+import com.api.application.dto.StockSyncEvent;
+import com.api.application.port.inbound.OrderCancelledUseCase;
+import com.api.application.port.inbound.OrderCreatedUseCase;
+import com.api.application.port.inbound.StockAdjustUseCase;
+import com.api.application.port.inbound.StockSyncUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -16,7 +22,6 @@ public class KafkaEventConsumer {
     private final OrderCreatedUseCase orderCreatedUseCase;
     private final StockAdjustUseCase stockAdjustUseCase;
     private final StockSyncUseCase stockSyncUseCase;
-    private final StockRestoredUseCase stockRestoredUseCase;
 
     @KafkaListener(topics = "${app.kafka.topic.order-created}", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeOrderCreated(OrderCreatedEvent eventRequest) {
@@ -43,8 +48,8 @@ public class KafkaEventConsumer {
     }
 
     @KafkaListener(topics = "${app.kafka.topic.marketplace-stock-restored}", groupId = "${spring.kafka.consumer.group-id}")
-    public void consumeMarketplaceStockRestored(StockRestoredEvent eventRequest) {
+    public void consumeMarketplaceStockRestored(OrderCancelledEvent eventRequest) {
         log.info("Evento MARKETPLACE_STOCK_RESTORED recebido do Kafka: {}", eventRequest.getEventId());
-        stockRestoredUseCase.execute(eventRequest);
+        orderCancelledUseCase.execute(eventRequest);
     }
 }
