@@ -1,0 +1,198 @@
+openapi: 3.0.3
+info:
+  title: Gubee Stock Reconciliation API
+  description: API para reconciliação e gerenciamento de estoque de produtos em múltiplos marketplaces.
+  version: 1.0.0
+servers:
+  - url: https://gubee-stock.marcojunior.dev
+    description: Servidor EC2
+  - url: http://localhost:8080
+    description: Servidor Local
+paths:
+  /stocks/{accountId}/{sku}:
+    get:
+      tags:
+        - Stocks
+      summary: Consulta o saldo atual de estoque
+      description: Retorna a quantidade disponível de um SKU para uma determinada conta.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID da conta/lojista
+        - name: sku
+          in: path
+          required: true
+          schema:
+            type: string
+          description: SKU do produto
+      responses:
+        '200':
+          description: Saldo de estoque encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockResponse'
+        '404':
+          description: Estoque não encontrado
+
+  /stocks/{accountId}/{sku}/history:
+    get:
+      tags:
+        - Stocks
+      summary: Consulta o histórico de movimentações de estoque
+      description: Retorna uma lista de todas as alterações ocorridas no estoque de um SKU.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID da conta/lojista
+        - name: sku
+          in: path
+          required: true
+          schema:
+            type: string
+          description: SKU do produto
+      responses:
+        '200':
+          description: Histórico de estoque retornado com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockHistoryResponse'
+
+  /events:
+    post:
+      tags:
+        - Events
+      summary: Processa um novo evento de estoque
+      description: Recebe eventos de ajuste, sincronização, criação ou cancelamento de pedidos para atualizar o estoque.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '200':
+          description: Evento recebido e processado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '400':
+          description: Dados do evento inválidos
+
+  /events/inconsistencies:
+    get:
+      tags:
+        - Events
+      summary: Lista eventos com inconsistências
+      description: Retorna todos os eventos que falharam no processamento ou apresentaram divergências de dados.
+      responses:
+        '200':
+          description: Lista de eventos inconsistentes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventEntity'
+
+components:
+  schemas:
+    StockResponse:
+      type: object
+      properties:
+        accountId:
+          type: string
+        sku:
+          type: string
+        quantity:
+          type: integer
+        lastUpdatedAt:
+          type: string
+          format: date-time
+
+    StockHistoryResponse:
+      type: object
+      properties:
+        eventType:
+          type: string
+        quantityBefore:
+          type: integer
+        quantityAfter:
+          type: integer
+        occurredAt:
+          type: string
+          format: date-time
+
+    EventRequest:
+      type: object
+      required:
+        - type
+        - accountId
+        - sku
+        - occurredAt
+      properties:
+        type:
+          type: string
+          enum: [ORDER_CREATED, ORDER_CANCELLED, STOCK_ADJUSTED, STOCK_SYNC_SENT, MARKETPLACE_STOCK_RESTORED]
+          description: Tipo do evento
+        accountId:
+          type: string
+        sku:
+          type: string
+        marketplace:
+          type: string
+        externalOrderId:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        quantity:
+          type: integer
+          minimum: 0
+        available:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+        quantitySent:
+          type: integer
+          minimum: 0
+
+    EventResponse:
+      type: object
+      properties:
+        eventId:
+          type: string
+        status:
+          type: string
+        message:
+          type: string
+
+    EventEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        payload:
+          type: string
+          description: JSON string contendo os dados originais do evento
+        status:
+          type: string
+        inconsistency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
