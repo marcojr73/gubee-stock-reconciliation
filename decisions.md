@@ -83,3 +83,4 @@ Para manter o escopo do desafio focado nas regras de negócio do estoque, alguma
 * Assume-se que a autenticação seja realizada por um serviço externo responsável pela emissão e validação de tokens.
 * O campo `accountId` é recebido diretamente no payload do endpoint de eventos.
 * Em um ambiente produtivo, o `accountId` deveria ser extraído de um token JWT validado, evitando manipulação indevida por clientes externos.
+* Para simplificação do uso com Docker, as credenciais foram armazenadas no arquivo `application.properties`.

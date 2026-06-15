@@ -1,87 +1,52 @@
 services:
   postgres:
-    image: postgres:16-alpine
-    container_name: gubee-stock-postgres
+    image: postgres:15-alpine
+    container_name: stock-postgres
     environment:
-      POSTGRES_DB: gubee_stock
-      POSTGRES_USER: gubee
-      POSTGRES_PASSWORD: gubee
+      POSTGRES_DB: stock_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gubee -d gubee_stock"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stock_db"]
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - gubee-stock-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: stock-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
 
   kafka:
-    image: bitnami/kafka:3.7
-    container_name: gubee-stock-kafka
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: stock-kafka
+    depends_on:
+      - zookeeper
     ports:
       - "9092:9092"
+      - "9094:9094"
     environment:
-      KAFKA_CFG_NODE_ID: 1
-      KAFKA_CFG_PROCESS_ROLES: broker,controller
-      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
-
-      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
-      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
-      ALLOW_PLAINTEXT_LISTENER: "yes"
-    healthcheck:
-      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list"]
-      interval: 10s
-      timeout: 10s
-      retries: 10
-    networks:
-      - gubee-stock-network
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
 
   app:
-    image: eclipse-temurin:21-jdk-alpine
-    container_name: gubee-stock-app
-    working_dir: /app
-    volumes:
-      - .:/app
-      - maven_cache:/root/.m2
-    command: ./mvnw spring-boot:run
-    ports:
-      - "8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gubee_stock
-      SPRING_DATASOURCE_USERNAME: gubee
-      SPRING_DATASOURCE_PASSWORD: gubee
-
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "true"
-
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      SPRING_KAFKA_CONSUMER_GROUP_ID: gubee-stock-reconciliation
-
-      APP_KAFKA_TOPIC_ORDER_CREATED: order-created
-      APP_KAFKA_TOPIC_ORDER_CANCELLED: order-cancelled
-      APP_KAFKA_TOPIC_STOCK_ADJUSTED: stock-adjusted
-      APP_KAFKA_TOPIC_STOCK_SYNC_SENT: stock-sync-sent
-      APP_KAFKA_TOPIC_MARKETPLACE_STOCK_RESTORED: marketplace-stock-restored
+    build: .
+    container_name: gubee-stock-reconciliation
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
-        condition: service_healthy
-    networks:
-      - gubee-stock-network
-
-volumes:
-  postgres_data:
-  maven_cache:
-
-networks:
-  gubee-stock-network:
-    driver: bridge
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stock_db
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
