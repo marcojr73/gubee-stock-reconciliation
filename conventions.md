@@ -52,7 +52,7 @@ src/main/java/com/api
      ├── inbound
      │   ├── controller
      │   └── dto
-     │   
+     │
      └── outbound
          ├── repository
          └── dto
